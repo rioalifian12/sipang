@@ -18,6 +18,10 @@ Sipang adalah aplikasi web manajemen peminjaman barang/aset yang memungkinkan pe
     - Ekspor data barang ke format Excel
     - Ekspor data peminjaman ke format Excel
     - Impor data barang dari file Excel
+- **📱 QR Code & Asset Tracking**:
+    - Generate dan print QR code untuk setiap barang
+    - Scanner QR code untuk tracking barang real-time
+    - Melacak detail peminjaman melalui barcode item
 - **⚙️ Pengaturan Profil**: Pengguna dapat mengubah data profil dan password mereka
 - **📱 Responsive Design**: Tampilan yang optimal di desktop dan mobile devices
 
@@ -184,6 +188,11 @@ sipang/
 - `GET /items/export` - Export data barang ke Excel
 - `GET /loans/export` - Export data peminjaman ke Excel
 - `POST /items/import` - Import data barang dari Excel
+- `GET /dashboard/items` - Generate dan tampilkan QR code semua barang
+- `GET /items/print-tag` - Print semua QR code tags
+- `GET /items/print-tag/:id` - Print QR code single item
+- `GET /dashboard/scanner` - Halaman scanner QR code
+- `GET /dashboard/scanner/result/:item_code` - Hasil tracking barang via QR code
 
 ## 📤 Import/Export Data
 
@@ -192,16 +201,19 @@ sipang/
 Admin dapat mengekspor data ke format Excel dari halaman manajemen masing-masing:
 
 #### Export Pengguna
+
 - **Endpoint**: `GET /users/export`
 - **Columns**: No, Nama, NIP, Email, Role
 - **File**: `users-[timestamp].xlsx`
 
 #### Export Barang
+
 - **Endpoint**: `GET /items/export`
 - **Columns**: No, Nama Barang, Brand, Kode Barang, Kategori, ID Kategori, Kondisi, Status
 - **File**: `items-[timestamp].xlsx`
 
 #### Export Peminjaman
+
 - **Endpoint**: `GET /loans/export`
 - **Columns**: No, Kode Peminjaman, Peminjam, Tanggal Peminjaman, Tanggal Pengembalian, Status
 - **File**: `loans-[timestamp].xlsx`
@@ -211,31 +223,64 @@ Admin dapat mengekspor data ke format Excel dari halaman manajemen masing-masing
 Admin dapat mengimpor data barang dari file Excel.
 
 #### Import Barang
+
 - **Endpoint**: `POST /items/import`
 - **File Format**: Excel (.xlsx, .csv)
-- **Required Columns**: 
-  - `category_id` (ID kategori yang sudah ada)
-  - `item_name` (Nama barang)
-  - `brand` (Brand/Merek)
-  - `item_code` (Kode barang)
-  - `condition` (Kondisi: baik/rusak ringan/rusak berat)
-  - `status` (Status: tersedia/dipinjam)
+- **Required Columns**:
+    - `category_id` (ID kategori yang sudah ada)
+    - `item_name` (Nama barang)
+    - `brand` (Brand/Merek)
+    - `item_code` (Kode barang)
+    - `condition` (Kondisi: baik/rusak ringan/rusak berat)
+    - `status` (Status: tersedia/dipinjam)
 
 **Contoh File Import:**
 
 ```
 category_id,item_name,brand,item_code,condition,status
-1,Laptop,Dell,IT-001,baik,tersedia
-1,Monitor,LG,IT-002,baik,dipinjam
-2,Kursi Kantor,Ergonomic,FM-001,baik,tersedia
+1,Asus Vivobook 14,Asus,LAP-2026-17829,bagus,tersedia
 ```
 
 **Cara Menggunakan:**
+
 1. Siapkan file Excel dengan format sesuai spesifikasi di atas
 2. Buka halaman `Dashboard > Barang`
 3. Klik tombol "Import Barang"
 4. Pilih file Excel yang sudah disiapkan
 5. Klik "Upload" untuk mengimpor data
+
+## 📱 QR Code & Asset Tracking
+
+Fitur scanner QR code memudahkan tracking dan manajemen aset secara real-time melalui qr-code item.
+
+### Generate & Print QR Code
+
+Admin dapat membuat dan mencetak QR code untuk setiap barang:
+
+- **Endpoint Generate**: `GET /dashboard/items` - Halaman untuk generate QR code
+- **Print Semua**: `GET /items/print-tag` - Cetak QR code untuk semua barang
+- **Print Individual**: `GET /items/print-tag/:id` - Cetak QR code untuk barang tertentu
+
+Setiap QR code berisi kode barang unik yang dapat dipindai untuk melacak informasi dan status peminjaman barang.
+
+### Asset Tracking dengan Scanner
+
+Admin dapat melacak status aset menggunakan scanner QR code:
+
+- **Halaman Scanner**: `GET /dashboard/scanner` - Interface scanner QR code
+- **Result Endpoint**: `GET /dashboard/scanner/result/:item_code` - Informasi detail tracking barang
+
+**Informasi yang Ditampilkan:**
+
+- Data barang (nama, brand, kode item, kategori, kondisi)
+- Status saat ini (tersedia/dipinjam)
+- Jika sedang dipinjam: nama peminjam, kode peminjaman, tanggal peminjaman
+
+**Cara Menggunakan:**
+
+1. Buka halaman `Dashboard > Tracking Asset Scanner`
+2. kamera atau webcam untuk memindai QR code pada barang
+3. Sistem akan menampilkan informasi detail dan status peminjaman barang secara real-time
 
 ## 🧪 Testing
 

@@ -20,7 +20,7 @@ class ItemController extends Controller
     {
         $search = $request->input('search');
 
-        $query = Item::latest();
+        $query = Item::with('category')->latest();
 
         if (!empty($search)) {
             $query->where(function($q) use ($search) {
@@ -52,7 +52,8 @@ class ItemController extends Controller
     {
         return view('dashboard.item.create', [
             'title' => 'Tambah Barang',
-            'items' => Item::all(),
+            'unique_names' => Item::select('item_name')->distinct()->get(),
+            'unique_brands' => Item::select('brand')->distinct()->get(),
             'categories' => Category::all()
         ]);
     }
@@ -106,7 +107,10 @@ class ItemController extends Controller
      */
     public function show(Item $item)
     {
-        //
+        return view('dashboard.item.show',[
+            'title' => 'Detail Barang',
+            'item' => $item
+        ]);
     }
 
     /**
@@ -117,7 +121,6 @@ class ItemController extends Controller
         return view('dashboard.item.edit', [
             'title' => 'Edit Barang',
             'item' => $item,
-            'items' => Item::all(),
             'categories' => Category::all()
         ]);
     }
@@ -164,7 +167,7 @@ class ItemController extends Controller
 
     public function export()
     {
-        return Excel::download(new ItemExport, 'data_barang.xlsx');
+        return Excel::download(new ItemExport, 'items-' . now()->format('Ymd') . '.xlsx');
     }
 
     public function import(Request $request)
@@ -182,5 +185,29 @@ class ItemController extends Controller
                 'file' => 'Data yang dikirim tidak sesuai!'
             ]);
         }
+    }
+
+    public function printQrCode()
+    {
+        return view('dashboard.item.index', [
+            'title' => 'Data Barang',
+            'items' => Item::latest()->paginate(10)
+        ]);
+    }
+
+    public function printAllTags()
+    {
+        return view('dashboard.item.print_tag', [
+            'title' => 'Cetak Massal Asset Tag',
+            'items' => Item::all()
+        ]);
+    }
+
+    public function printSingleTag(Item $item)
+    {
+        return view('dashboard.item.single_print_tag', [
+            'title' => 'Cetak Single Asset Tag',
+            'item' => $item
+        ]);
     }
 }

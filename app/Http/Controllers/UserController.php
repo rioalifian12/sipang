@@ -161,6 +161,6 @@ class UserController extends Controller
 
     public function export()
     {
-        return Excel::download(new UserExport, 'data_user.xlsx');
+        return Excel::download(new UserExport, 'users-' . now()->format('Ymd') . '.xlsx');
     }
 }

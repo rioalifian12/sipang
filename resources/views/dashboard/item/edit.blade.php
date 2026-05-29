@@ -22,7 +22,7 @@
                 <li aria-current="page">
                     <div class="flex items-center space-x-1.5">
                         <span class="inline-flex items-center text-sm font-semibold text-fg-brand">
-                            {{ $title }}
+                            {{ $item->item_name }}
                         </span>
                     </div>
                 </li>

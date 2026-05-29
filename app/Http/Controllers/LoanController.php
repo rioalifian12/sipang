@@ -52,7 +52,7 @@ class LoanController extends Controller
     {
         $search = $request->input('search');
 
-        $query = Item::latest();
+        $query = Item::with('category')->latest();
 
         if (!empty($search)) {
             $query->where(function($q) use ($search) {
@@ -101,12 +101,14 @@ class LoanController extends Controller
             'loan_date' => $validatedData['loan_date'],
         ]);
 
+        $loanDetails = [];
         foreach ($validatedData['item_id'] as $itemId) {
-            LoanDetail::create([
+            $loanDetails[] = [
                 'loan_id' => $loan->id,
                 'item_id' => $itemId,
-            ]);
+            ];
         }
+        LoanDetail::insert($loanDetails);
 
         return redirect('/dashboard/loans')->with('success', 'Peminjaman berhasil ditambahkan');
     }
@@ -119,7 +121,7 @@ class LoanController extends Controller
         return view('dashboard.loan.show',[
             'title' => 'Detail Peminjaman',
             'loan' => $loan,
-            'loanDetail' => LoanDetail::where('loan_id', $loan->id)->get()
+            'loanDetail' => LoanDetail::with('item')->where('loan_id', $loan->id)->get()
         ]);
     }
 
@@ -177,6 +179,9 @@ class LoanController extends Controller
             ]);
 
             if (isset($validatedData['item_id'])) {
+                $goodItems = [];
+                $damagedItems = [];
+
                 foreach ($validatedData['item_id'] as $key => $itemId) {
                     $condition = $validatedData['return_condition'][$key] ?? 'bagus';
 
@@ -187,12 +192,20 @@ class LoanController extends Controller
                         ]);
 
                     if ($condition === 'bagus') {
-                        Item::where('id', $itemId)->update([
+                        $goodItems[] = $itemId;
+                    } else {
+                        $damagedItems[] = $itemId;
+                    }
+
+                    if (!empty($goodItems)) {
+                        Item::whereIn('id', $goodItems)->update([
                             'condition' => 'bagus',
                             'status' => 'tersedia'
                         ]);
-                    } elseif ($condition === 'rusak') {
-                        Item::where('id', $itemId)->update([
+                    }
+
+                    if (!empty($damagedItems)) {
+                        Item::whereIn('id', $damagedItems)->update([
                             'condition' => 'rusak',
                             'status' => 'diperbaiki'
                         ]);
@@ -212,11 +225,13 @@ class LoanController extends Controller
         if (auth()->user()->role !== 'admin') {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
+
+        $loan->destroy($loan->id);
     }
 
     public function export()
     {
-        return Excel::download(new LoanExport, 'data_peminjaman.xlsx');
+        return Excel::download(new LoanExport, 'loans-' . now()->format('Ymd') . '.xlsx');
     }
 
 }

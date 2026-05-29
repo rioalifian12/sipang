@@ -54,7 +54,7 @@
                 />
 
                 <datalist id="item_name_list">
-                    @foreach ($items as $item)
+                    @foreach ($unique_names as $item)
                     <option value="{{ $item->item_name }}"></option>
                     @endforeach
                 </datalist>
@@ -71,7 +71,7 @@
                 />
 
                 <datalist id="brand_list">
-                    @foreach ($items as $item)
+                    @foreach ($unique_brands as $item)
                     <option value="{{ $item->brand }}"></option>
                     @endforeach
                 </datalist>
@@ -94,7 +94,7 @@
                 </select>
             </div>
             <div class="my-5">
-                {{-- <label for="image" class="block mb-2.5 text-sm font-medium text-heading">Gambar</label> --}}
+                <label for="image" class="block mb-2.5 text-sm font-medium text-heading">Gambar</label>
                 <div class="flex items-center justify-center w-full">
                     <label for="image" class="flex flex-col items-center justify-center w-full h-64 bg-neutral-secondary-medium border border-dashed border-default-strong rounded-base cursor-pointer hover:bg-neutral-tertiary-medium">
                         <div class="flex flex-col items-center justify-center text-body pt-5 pb-6">

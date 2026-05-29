@@ -3,7 +3,7 @@
 @section('container')
     <div class="p-10 lg:ml-64 mt-14 min-h-screen bg-white rounded-lg shadow-xs">
 
-        <h1 class="text-3xl font-bold text-heading mb-2">Detail Peminjaman</h1>
+        <h1 class="text-3xl font-bold text-heading mb-2">{{ $title }}</h1>
 
         <nav class="flex mb-10" aria-label="Breadcrumb">
             <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
@@ -22,7 +22,7 @@
                 <li aria-current="page">
                     <div class="flex items-center space-x-1.5">
                         <span class="inline-flex items-center text-sm font-semibold text-fg-brand">
-                            {{ $title ?? 'Info Detail' }}
+                            {{ $loan->loan_code }}
                         </span>
                     </div>
                 </li>

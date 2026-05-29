@@ -1,12 +1,12 @@
 <?php
 
-use App\Exports\UserExport;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\ScannerController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,5 +36,12 @@ Route::middleware(['auth', 'isAdmin'])->group(function () {
     Route::get('/loans/export', [LoanController::class, 'export']);
 
     Route::post('/items/import', [ItemController::class, 'import']);
+
+    Route::get('/dashboard/items', [ItemController::class, 'printQrCode']);
+    Route::get('/items/print-tag', [ItemController::class, 'printAllTags']);
+    Route::get('/items/print-tag/{item}', [ItemController::class, 'printSingleTag']);
+
+    Route::get('/dashboard/scanner', [ScannerController::class, 'index']);
+    Route::get('/dashboard/scanner/result/{item_code}', [ScannerController::class, 'showResult']);
 });
 
